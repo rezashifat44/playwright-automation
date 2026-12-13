@@ -1,0 +1,132 @@
+﻿ID,Test Title,Priority,Expected Result,Test steps,Test Data,Actual Result,Status
+TC-01,Verify Agent registration is successful.,High,"Registration succeeds (201). The page shows ""Registration successful. Your account is pending approval by an admin."" The new user has the role Agent.","1. Open https://dmoneyportal.roadtocareer.net
+2. Click Sign Up
+3. Enter name, Gmail address, password, phone and NID
+4. Select the role Agent
+5. Click Create Account","Name: QA Agent <timestamp>
+Email: r02.shifat+<timestamp>@gmail.com
+Password: 1234
+Phone: 01 + 9 digits from the clock
+NID: 10 digits from the clock
+Role: Agent","Registration succeeded (201). The message ""Registration successful. Your account is pending approval by an admin."" was shown. The role in the response was Agent.",Pass
+TC-02,Negative: registration with empty fields fails,Medium,"The message ""All fields are required."" is shown and the user stays on /register.","1. Open Sign Up
+2. Leave all fields empty
+3. Click Create Account",No data,"The message ""All fields are required."" was shown. The page stayed on /register.",Pass
+TC-03,Negative: registration with a non-Gmail address fails,Medium,"The message ""Only Gmail addresses (@gmail.com) are allowed for registration."" is shown. No account is created.","1. Open Sign Up
+2. Fill every field; use an email that is not @gmail.com
+3. Select the role Agent
+4. Click Create Account","Email: agent@example.com
+Other fields: valid values","The message ""Only Gmail addresses (@gmail.com) are allowed for registration."" was shown. No register request was sent.",Pass
+TC-04,Verify Admin login is successful.,High,The admin lands on /profile. No OTP is asked.,"1. Open /login
+2. Enter the email and the password
+3. Click Login","Email: admin@dmoney.com
+Password: 1234",The admin landed on /profile without an OTP. The session was saved.,Pass
+TC-05,Verify the newly created Agent is initially inactive.,High,The row of the new Agent shows the status PENDING.,"1. Log in as admin
+2. Open User List (/admin/users)
+3. Select Search by Email and enter the Agent email
+4. Click Search",Agent email: r02.shifat+<timestamp>@gmail.com (new on every run),The row of the new Agent showed the status PENDING.,Pass
+TC-06,Verify the newly created Agent appears in the Admin user list.,Medium,"One row is shown with the Agent name, phone and the role Agent.","1. Log in as admin
+2. Open User List
+3. Search by the Agent email","Agent email: r02.shifat+<timestamp>@gmail.com (new on every run)
+Name and phone: from the registration","One row was shown with the correct name, phone and role Agent.",Pass
+TC-07,Verify Admin can activate the Agent.,High,"The message ""User updated successfully"" is shown. The status badge changes from PENDING to ACTIVE.","1. Log in as admin
+2. Open User List and search by the Agent email
+3. Click View on the Agent row
+4. Click Edit User
+5. Select the status Active
+6. Click Save Changes","Agent email: r02.shifat+<timestamp>@gmail.com (new on every run)
+New status: Active","The save returned 200 and the message ""User updated successfully"" was shown. The badge changed from PENDING to ACTIVE.",Pass
+TC-08,Verify the Agent remains active after page reload.,Medium,The status badge still shows ACTIVE after the page is reloaded.,"1. Log in as admin
+2. Open the detail page of the Agent (User List > View)
+3. Reload the page",Agent email: r02.shifat+<timestamp>@gmail.com (new on every run),The badge still showed ACTIVE after the reload.,Pass
+TC-09,Verify System login is successful.,High,The System account lands on /profile. No OTP is asked.,"1. Open /login
+2. Enter the email and the password
+3. Click Login","Email: system@dmoney.com
+Password: 1234",The System account landed on /profile without an OTP. The session was saved.,Pass
+TC-10,Verify System can deposit 2000 Tk to the Agent.,High,"The message ""SYSTEM deposit to Agent successful"" and a transaction ID are shown. The amount is 2000 and the Agent balance is 2000.","1. Log in as System
+2. Open Cash In (/agent/cash-in)
+3. Enter the Agent phone number
+4. Enter the amount 2000
+5. Click Cash In","Agent phone: 01 + 9 digits (new on every run)
+Amount: 2000",The deposit returned 201 with the amount 2000 and the Agent balance 2000. The message and the transaction ID were shown.,Pass
+TC-11,Negative: System cannot deposit to an account that does not exist,Medium,"The message ""To Account does not exist"" is shown and no transaction ID appears.","1. Log in as System
+2. Open Cash In
+3. Enter a phone number that is not registered
+4. Enter the amount 2000
+5. Click Cash In","Phone: 01000000001
+Amount: 2000","The message ""To Account does not exist"" was shown. No transaction ID appeared.",Pass
+TC-12,Verify the System deposit creates the correct transaction record.,High,"The Agent statement has a row with the sender SYSTEM, the receiver the Agent, the type ""Top-up from SYSTEM"", a credit of 2000.00 and a balance of 2000.00.","1. Log in as admin
+2. Open Transaction List (/admin/transactions)
+3. Enter the Agent phone number in Transaction Lookup
+4. Click Search","Agent phone: from the registration
+Transaction ID: from the deposit","The row of the deposit was found with sender SYSTEM, the Agent as receiver, type ""Top-up from SYSTEM"", credit 2000.00 and balance 2000.00.",Pass
+TC-13,Verify the Agent can log in after activation.,High,"The Agent receives an OTP by email, enters it, and lands on /profile.","1. Open /login
+2. Enter the Agent email and the password
+3. Click Login
+4. Read the 4-digit OTP from the email
+5. Enter the OTP and click Verify OTP","Agent email: r02.shifat+<timestamp>@gmail.com (new on every run)
+Password: 1234
+OTP: from the email",The OTP screen appeared and the OTP was read from the email. The Agent landed on /profile.,Pass
+TC-14,Verify the Agent balance is exactly 2000 Tk.,High,Current Balance (BDT) shows 2000.00.,"1. Log in as the Agent
+2. Open My Profile (/profile)
+3. Read Current Balance (BDT)",Expected balance: 2000.00,Current Balance (BDT) showed 2000.00.,Pass
+TC-15,Verify the Agent can deposit 500 Tk to an existing Customer.,High,"The message ""Deposit successful"" and a transaction ID are shown. The new balance is 2000 - 500 + the commission.","1. Log in as the Agent
+2. Open Cash In
+3. Enter the customer phone number
+4. Enter the amount 500
+5. Click Cash In","Customer phone: 01870167115
+Amount: 500",The deposit returned 201. The message and the transaction ID were shown. The commission was 12.50 and the balance was 1512.50.,Pass
+TC-16,Verify the Agent balance is updated correctly after the transaction.,High,Current Balance equals the balance returned by the cash in (2000 - 500 + commission).,"1. Log in as the Agent
+2. Open My Profile
+3. Read Current Balance (BDT)",Expected balance: 2000 - 500 + commission (1512.50 with a commission of 12.50),"Current Balance (BDT) showed 1512.50, the same as the balance returned by the cash in.",Pass
+TC-17,Verify the Customer deposit appears in the Agent's Self Statement.,Medium,"A row with the cash in transaction ID is shown: sender the Agent, receiver the customer, debit 500.00 and the new balance.","1. Log in as the Agent
+2. Open Self Statement (/agent/self-statement)
+3. Find the row of the cash in transaction","Customer phone: 01870167115
+Debit: 500.00","The row was found with the Agent as sender, the customer as receiver, debit 500.00 and the new balance.",Pass
+TC-18,Negative: Agent cannot cash in more than the allowed amount,Medium,"The message ""Minimum deposit amount is 10 tk and maximum deposit amount is 10000 tk"" is shown and no transaction ID appears.","1. Log in as the Agent
+2. Open Cash In
+3. Enter the customer phone number
+4. Enter the amount 999999
+5. Click Cash In","Customer phone: 01870167115
+Amount: 999999","The message ""Minimum deposit amount is 10 tk and maximum deposit amount is 10000 tk"" was shown. No transaction ID appeared.",Pass
+TC-19,Negative: different passwords are rejected,Medium,"The message ""Passwords do not match"" is shown and the password is not changed.","1. Log in as the Agent
+2. Open Change Password (/change-password)
+3. Enter 5678 as New Password
+4. Enter 9999 as Confirm New Password
+5. Click Change Password","New Password: 5678
+Confirm New Password: 9999","The message ""Passwords do not match"" was shown.",Pass
+TC-20,Negative: a password shorter than 4 characters is rejected,Low,"The message ""Password must be at least 4 characters long"" is shown and the password is not changed.","1. Log in as the Agent
+2. Open Change Password
+3. Enter 12 as New Password and as Confirm New Password
+4. Click Change Password","New Password: 12
+Confirm New Password: 12","The message ""Password must be at least 4 characters long"" was shown.",Pass
+TC-21,Verify Agent password reset works successfully.,High,"The message ""Password changed successfully!"" is shown.","1. Log in as the Agent
+2. Open Change Password
+3. Enter the new password as New Password and as Confirm New Password
+4. Click Change Password","New Password: 5678
+Confirm New Password: 5678","The message ""Password changed successfully!"" was shown. The new password was saved for the next tests.",Pass
+TC-22,Verify Agent logout works successfully.,Medium,The Agent is on /login after Logout. Opening /profile sends the visitor back to /login.,"1. Log in as the Agent
+2. Open the user menu at the top
+3. Click Logout
+4. Open /profile",Agent email: r02.shifat+<timestamp>@gmail.com (new on every run),The Agent was taken to /login. Opening /profile led back to /login.,Pass
+TC-23,Verify login with the old password fails after password reset.,High,"The message ""Login failed. Please input correct email/phone number or password."" is shown. No OTP screen appears.","1. Open /login
+2. Enter the Agent email and the old password
+3. Click Login","Agent email: r02.shifat+<timestamp>@gmail.com (new on every run)
+Old password: 1234","The message ""Login failed. Please input correct email/phone number or password."" was shown. No OTP screen appeared.",Pass
+TC-24,Verify login with the new password succeeds.,High,"The Agent receives an OTP by email, enters it, and lands on /profile.","1. Open /login
+2. Enter the Agent email and the new password
+3. Click Login
+4. Read the 4-digit OTP from the email
+5. Enter the OTP and click Verify OTP","Agent email: r02.shifat+<timestamp>@gmail.com (new on every run)
+New password: 5678
+OTP: from the email",The OTP screen appeared. After the OTP the Agent landed on /profile.,Pass
+TC-25,Verify the Self Statement contains the expected transaction data.,High,"The header is Transaction ID, Sender Account, Receiver Account, Type, Debit, Credit, Balance, Date. There are two rows: the System top-up (credit 2000.00) and the cash in (debit 500.00).","1. Log in as the Agent
+2. Open Self Statement
+3. Read the whole table, all pages","Rows expected: 2
+Top-up: SYSTEM to the Agent, credit 2000.00
+Cash in: the Agent to 01870167115, debit 500.00",The header was correct and the table had 2 rows. The top-up and the cash in matched the expected values.,Pass
+TC-26,Verify the Self Statement data is successfully saved into the required CSV file.,High,"The file output/self_statement_<date>.csv exists. It has the header and one line for every table row, and it contains both transaction IDs.","1. Log in as the Agent
+2. Open Self Statement
+3. Read the whole table
+4. Save it as output/self_statement_<date>.csv","File name: self_statement_<today as YYYY-MM-DD>.csv
+Example: self_statement_2026-10-02.csv",The file was created with the header and 2 data lines. Both transaction IDs were in the file.,Pass

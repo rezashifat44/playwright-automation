@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Secrets and local settings (keep .env.example, which has no secret)
+.env
+.env.*
+!.env.example
+
+# Playwright output
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+.playwright-mcp
+
+# Files that the tests create while they run (sessions hold login tokens)
+/session/
+/data/
+/output/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json
